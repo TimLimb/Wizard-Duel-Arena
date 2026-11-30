@@ -254,8 +254,19 @@ namespace WizardDuel
         }
 
         // =====================================================================
+        /// <summary>Zoom the camera so the board always fits between the HUD side panels,
+        /// whatever the window shape (e.g. the 16:10 web player or a narrow browser window).</summary>
+        void FitCamera()
+        {
+            if (cam == null || Screen.height <= 0) return;
+            float middle = Mathf.Max(200f, W - 680f);          // virtual px between the two 340 px panels
+            float needed = 9.0f * 720f / (2f * middle);          // 9 world units = board frame + breathing room
+            cam.orthographicSize = Mathf.Max(5.2f, needed);
+        }
+
         void Update()
         {
+            FitCamera();
             float dt = Time.deltaTime, t = Time.unscaledTime;
             if (board != null)
             {
@@ -705,7 +716,7 @@ namespace WizardDuel
             Dim(1f);
             var c = GUI.color;
             GUI.color = new Color(1, 1, 1, Mathf.Clamp01(t * 1.5f));
-            GUI.Label(new Rect(0, 250, W, 40), "CS 481  •  presents", sCenter);
+            GUI.Label(new Rect(0, 250, W, 40), "CS 481  -  presents", sCenter);
             GUI.color = new Color(1, 1, 1, Mathf.Clamp01(t * 1.5f - 1f));
             GUI.Label(new Rect(0, 300, W, 90), "WIZARD DUEL ARENA", sTitle);
             GUI.color = new Color(1, 1, 1, 0.5f);
@@ -718,7 +729,7 @@ namespace WizardDuel
         {
             Dim(0.6f);
             GUI.Label(new Rect(0, 100, W, 90), "WIZARD DUEL ARENA", sTitle);
-            GUI.Label(new Rect(0, 185, W, 30), "chess with fireballs   —   ALPHA BUILD", sCenter);
+            GUI.Label(new Rect(0, 185, W, 30), "chess with fireballs   -   ALPHA BUILD", sCenter);
             float x = W / 2 - 150, y = 260;
             if (Btn(new Rect(x, y, 300, 50), "Play")) Go(Scr.Levels); y += 62;
             if (Btn(new Rect(x, y, 300, 50), "How to Play")) Go(Scr.Help); y += 62;
@@ -749,14 +760,14 @@ namespace WizardDuel
             GUI.Label(new Rect(r.x + 40, r.y + 80, r.width - 80, 440),
                 "Turn-based 1v1 duel on an 8x8 arena. Each turn: you act, the rival wizard acts, then all imps act. " +
                 "Both wizards gain +1 mana per turn (max 6).\n\n" +
-                "<b>Move</b> (free) — click a glowing tile next to you (8 directions).\n" +
-                "<b>[1] Fireball</b> (2 mana) — hits the first thing in a straight line: 3 damage to a wizard, 2 to an imp, smashes a wall.\n" +
-                "<b>[2] Stone Wall</b> (1 mana) — a wall within 2 tiles, lasts 3 turns, blocks fireballs and paths.\n" +
-                "<b>[3] Blink</b> (2 mana) — teleport up to 3 tiles away.\n" +
-                "<b>[4] Summon Imp</b> (3 mana) — a 3 HP imp that hunts the rival and claws (1 dmg) the turn it arrives. Max 2.\n" +
-                "<b>[Space] Wait</b> — skip your action.   <b>Right-click / Esc</b>: cancel spell.   <b>Esc</b>: pause.\n\n" +
+                "<b>Move</b> (free) - click a glowing tile next to you (8 directions).\n" +
+                "<b>[1] Fireball</b> (2 mana) - hits the first thing in a straight line: 3 damage to a wizard, 2 to an imp, smashes a wall.\n" +
+                "<b>[2] Stone Wall</b> (1 mana) - a wall within 2 tiles, lasts 3 turns, blocks fireballs and paths.\n" +
+                "<b>[3] Blink</b> (2 mana) - teleport up to 3 tiles away.\n" +
+                "<b>[4] Summon Imp</b> (3 mana) - a 3 HP imp that hunts the rival and claws (1 dmg) the turn it arrives. Max 2.\n" +
+                "<b>[Space] Wait</b> - skip your action.   <b>Right-click / Esc</b>: cancel spell.   <b>Esc</b>: pause.\n\n" +
                 "Win by bringing the rival to 0 HP. At turn 40 the wizard with more HP wins.\n" +
-                "Score = 100×HP left + 50×imps alive + 10×turns under 40, × level multiplier.",
+                "Score = 100xHP left + 50ximps alive + 10xturns under 40, x level multiplier.",
                 new GUIStyle(sLabel) { richText = true });
             if (Btn(new Rect(r.x + r.width / 2 - 100, r.yMax - 70, 200, 48), "Back")) Go(Scr.Title);
         }
@@ -767,9 +778,9 @@ namespace WizardDuel
             GUI.Label(new Rect(0, 60, W, 60), "CHOOSE YOUR LEVEL", sH1);
             string[] desc =
             {
-                "Thinks 1 move ahead and blunders often. 8 HP, no imps. Open arena. Score ×1",
-                "Thinks 3 moves ahead and rarely blunders. 10 HP, up to 1 imp. Two pillars. Score ×1.5",
-                "Thinks 5 moves ahead and never blunders. 12 HP, up to 2 imps. Four pillars. Score ×2",
+                "Thinks 1 move ahead and blunders often. 8 HP, no imps. Open arena. Score x1",
+                "Thinks 3 moves ahead and rarely blunders. 10 HP, up to 1 imp. Two pillars. Score x1.5",
+                "Thinks 5 moves ahead and never blunders. 12 HP, up to 2 imps. Four pillars. Score x2",
             };
             float w = 340, gap = 30, x0 = W / 2 - (3 * w + 2 * gap) / 2;
             for (int i = 0; i < 3; i++)
@@ -780,7 +791,7 @@ namespace WizardDuel
                 GUI.Label(new Rect(r.x, r.y + 20, w, 30), $"LEVEL {i + 1}", sCenter);
                 GUI.Label(new Rect(r.x, r.y + 50, w, 50), LevelNames[i], new GUIStyle(sH1) { fontSize = 32 });
                 GUI.Label(new Rect(r.x + 20, r.y + 110, w - 40, 120), desc[i], sCenter);
-                if ((cleared & (1 << i)) != 0) GUI.Label(new Rect(r.x, r.y + 225, w, 30), "★ CLEARED", new GUIStyle(sCenter) { normal = { textColor = Gold } });
+                if ((cleared & (1 << i)) != 0) GUI.Label(new Rect(r.x, r.y + 225, w, 30), "* CLEARED", new GUIStyle(sCenter) { normal = { textColor = Gold } });
                 if (Btn(new Rect(r.x + 40, r.yMax - 70, w - 80, 50), "Duel!")) StartLevel(i);
             }
             if (Btn(new Rect(W / 2 - 100, 560, 200, 48), "Back")) Go(Scr.Title);
@@ -817,10 +828,10 @@ namespace WizardDuel
             GUI.Label(new Rect(x, y, 300, 28), "SPELLS", sH2); y += 32;
             bool canAct = phase == Phase.PlayerInput && !paused && scr == Scr.Duel;
             SpellButton(ref y, ActType.Move, "[M] Move (free)", canAct);
-            SpellButton(ref y, ActType.Fireball, "[1] Fireball — 2 mana", canAct && board.mana[0] >= 2);
-            SpellButton(ref y, ActType.Wall, "[2] Stone Wall — 1 mana", canAct && board.mana[0] >= 1);
-            SpellButton(ref y, ActType.Blink, "[3] Blink — 2 mana", canAct && board.mana[0] >= 2);
-            SpellButton(ref y, ActType.Summon, $"[4] Imp — 3 mana ({board.ImpCount(0)}/2)", canAct && board.mana[0] >= 3 && board.ImpCount(0) < 2);
+            SpellButton(ref y, ActType.Fireball, "[1] Fireball - 2 mana", canAct && board.mana[0] >= 2);
+            SpellButton(ref y, ActType.Wall, "[2] Stone Wall - 1 mana", canAct && board.mana[0] >= 1);
+            SpellButton(ref y, ActType.Blink, "[3] Blink - 2 mana", canAct && board.mana[0] >= 2);
+            SpellButton(ref y, ActType.Summon, $"[4] Imp - 3 mana ({board.ImpCount(0)}/2)", canAct && board.mana[0] >= 3 && board.ImpCount(0) < 2);
             GUI.enabled = canAct;
             if (Btn(new Rect(x, y, 300, 40), "[Space] Wait", sBtn)) Select(ActType.Pass);
             GUI.enabled = true;
@@ -854,9 +865,9 @@ namespace WizardDuel
             string status = phase == Phase.GameOver ? "" :
                 rivalThinking ? $"The {LevelNames[level]} is thinking..." :
                 phase == Phase.Busy ? "..." :
-                selected == ActType.Move ? "Your turn — click a green tile to move, or pick a spell" :
-                selected == ActType.Fireball ? "Fireball — click any orange tile to choose a direction" :
-                $"{SpellName(selected)} — click a highlighted tile";
+                selected == ActType.Move ? "Your turn - click a green tile to move, or pick a spell" :
+                selected == ActType.Fireball ? "Fireball - click any orange tile to choose a direction" :
+                $"{SpellName(selected)} - click a highlighted tile";
             GUI.Label(new Rect(340, 8, W - 680, 30), status, sCenter);
         }
 
@@ -900,11 +911,11 @@ namespace WizardDuel
                 resultTitle == "DRAW" ? "Turn 40 reached with equal HP." : "Your wizard has fallen.";
             GUI.Label(new Rect(r.x, r.y + 95, r.width, 30), sub, sCenter);
             string breakdown = lastWon
-                ? $"HP left {board.hp[0]} × 100   +   imps {board.ImpCount(0)} × 50   +   turns under 40: {Mathf.Max(0, BoardState.MaxTurns - board.turn)} × 10\n× {Mult[level]} ({LevelNames[level]})"
-                : $"Damage dealt {board.maxHp[1] - board.hp[1]} × 25  × {Mult[level]}";
+                ? $"HP left {board.hp[0]} x 100   +   imps {board.ImpCount(0)} x 50   +   turns under 40: {Mathf.Max(0, BoardState.MaxTurns - board.turn)} x 10\nx {Mult[level]} ({LevelNames[level]})"
+                : $"Damage dealt {board.maxHp[1] - board.hp[1]} x 25  x {Mult[level]}";
             GUI.Label(new Rect(r.x + 20, r.y + 135, r.width - 40, 60), breakdown, new GUIStyle(sSmall) { alignment = TextAnchor.MiddleCenter });
             GUI.Label(new Rect(r.x, r.y + 195, r.width, 50), $"SCORE: {lastScore}", new GUIStyle(sH1) { fontSize = 36 });
-            if (newHigh) GUI.Label(new Rect(r.x, r.y + 240, r.width, 30), "★ NEW HIGH SCORE ★", new GUIStyle(sCenter) { normal = { textColor = Gold } });
+            if (newHigh) GUI.Label(new Rect(r.x, r.y + 240, r.width, 30), "* NEW HIGH SCORE *", new GUIStyle(sCenter) { normal = { textColor = Gold } });
 
             float bw = 230, x1 = r.x + 40, x2 = r.xMax - 40 - bw, y = r.y + 290;
             if (lastWon && level < 2)
@@ -923,7 +934,7 @@ namespace WizardDuel
             Dim(0.65f);
             Panel(620, 560, out var r);
             GUI.Label(new Rect(r.x, r.y + 15, r.width, 50), "HALL OF FAME", sH1);
-            GUI.Label(new Rect(r.x, r.y + 65, r.width, 26), "Top 5 duels — thanks for playing the alpha!", sCenter);
+            GUI.Label(new Rect(r.x, r.y + 65, r.width, 26), "Top 5 duels - thanks for playing the alpha!", sCenter);
             var list = LoadScores();
             float y = r.y + 110;
             if (list.Count == 0) GUI.Label(new Rect(r.x, y, r.width, 30), "No duels recorded yet.", sCenter);
@@ -932,7 +943,7 @@ namespace WizardDuel
                 var p = list[i].Split('|');
                 GUI.Label(new Rect(r.x + 70, y, 60, 34), $"{i + 1}.", sH2);
                 GUI.Label(new Rect(r.x + 120, y, 150, 34), p[0], sH2);
-                GUI.Label(new Rect(r.x + 260, y + 2, 300, 34), p.Length > 2 ? $"{p[1]}  —  {p[2]}" : "", sLabel);
+                GUI.Label(new Rect(r.x + 260, y + 2, 300, 34), p.Length > 2 ? $"{p[1]}  -  {p[2]}" : "", sLabel);
                 y += 44;
             }
             float bx = r.x + r.width / 2 - 310 / 2;
@@ -947,7 +958,7 @@ namespace WizardDuel
             Panel(640, 520, out var r);
             GUI.Label(new Rect(r.x, r.y + 15, r.width, 50), "CREDITS", sH1);
             GUI.Label(new Rect(r.x + 40, r.y + 90, r.width - 80, 330),
-                "Wizard Duel Arena — CS 481 Final Project (Alpha)\n\n" +
+                "Wizard Duel Arena - CS 481 Final Project (Alpha)\n\n" +
                 "Design & development: the CS 481 student team of one\n" +
                 "AI: alpha-beta minimax rival, FSM imps with A* pathfinding\n\n" +
                 "Alpha placeholder art: generated squares, circles and capsules\n" +
