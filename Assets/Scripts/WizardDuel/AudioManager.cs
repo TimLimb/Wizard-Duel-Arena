@@ -132,6 +132,9 @@ namespace WizardDuel
             Add("summon", Jingle(new[] { 0, 3, 7, 10 }, 0.06f, 1, 69));
             Add("claw", Sweep(1200, 400, 0.1f, 3, 0.6f, 0.4f));
             Add("error", Sweep(160, 140, 0.15f, 1, 0, 0.3f));
+            Add("turn", Sweep(1400, 1500, 0.04f, 0, 0, 0.2f));
+            Add("cast", Sweep(600, 900, 0.12f, 2, 0.2f, 0.25f));
+            Add("smash", Sweep(140, 60, 0.3f, 1, 0.8f, 0.5f));
             Add("victory", Jingle(new[] { 0, 4, 7, 12, 7, 12, 16 }, 0.13f, 1, 64));
             Add("defeat", Jingle(new[] { 7, 6, 5, 4, -100, 0 }, 0.22f, 2, 57));
 

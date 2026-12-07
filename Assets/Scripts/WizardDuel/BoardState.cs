@@ -35,7 +35,7 @@ namespace WizardDuel
     /// Side 0 = player, side 1 = rival.</summary>
     public class BoardState
     {
-        public const int N = 8, MaxTurns = 40, MaxMana = 6, Pillar = 1000;
+        public const int N = 16, MaxTurns = 60, MaxMana = 6, Pillar = 1000;
         public const int FireballDmg = 3, FireballImpDmg = 2, ImpDmg = 1, ImpHp = 3, WallTurns = 3, WallRange = 2, BlinkRange = 3;
 
         public static readonly int[] DX = { 1, 1, 0, -1, -1, -1, 0, 1 };

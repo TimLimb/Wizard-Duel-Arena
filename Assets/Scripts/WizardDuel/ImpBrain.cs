@@ -8,7 +8,7 @@ namespace WizardDuel
     /// precise = use A* (real game); otherwise a cheap greedy step (inside the minimax search).</summary>
     public static class ImpBrain
     {
-        public const int SeekSpeed = 2; // tiles per turn while hunting
+        public const int SeekSpeed = 3; // tiles per turn while hunting
 
         public static void ActAll(BoardState b, bool precise, List<FxEvent> fx, List<string> log)
         {
